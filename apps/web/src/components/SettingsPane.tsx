@@ -86,7 +86,6 @@ interface SettingsPaneProps {
   isLoggingOut: boolean;
   authRequired: boolean;
   demoMode: boolean;
-  allowExternalObjectStorage?: boolean;
   cloud?: CloudInstanceInfo | null;
   isOwner: boolean;
   user: AuthUser | null;
@@ -135,7 +134,6 @@ export const SettingsPane = ({
   isLoggingOut,
   authRequired,
   demoMode,
-  allowExternalObjectStorage = true,
   cloud = null,
   isOwner,
   user,
@@ -372,13 +370,7 @@ export const SettingsPane = ({
       case "advanced":
         return (
           <SettingsGroup>
-            {isOwner ? (
-              <ObjectStorageCard
-                demoMode={demoMode}
-                allowExternalObjectStorage={allowExternalObjectStorage}
-                cloud={cloud}
-              />
-            ) : null}
+            {isOwner ? <ObjectStorageCard demoMode={demoMode} /> : null}
             {canClearLocalData ? <DesktopLocalDataCard /> : null}
           </SettingsGroup>
         );

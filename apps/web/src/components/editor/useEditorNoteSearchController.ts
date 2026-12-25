@@ -43,14 +43,6 @@ type EditorNoteSearchControllerOptions = {
 const isEditorReady = (editor: Editor | null | undefined): editor is Editor =>
   Boolean(editor && !editor.isDestroyed && (editor as { extensionManager?: unknown }).extensionManager);
 
-const getEditorView = (editor: Editor): Editor["view"] | null => {
-  try {
-    return editor.view ?? null;
-  } catch {
-    return null;
-  }
-};
-
 const getEditorSearchMatches = (
   editor: Editor | null,
   query: string,
@@ -115,12 +107,8 @@ export const useEditorNoteSearchController = ({
     [dirtyVersion, editor, markdownMode, markdownSource, memoId, noteSearchQuery, noteSearchRegex],
   );
   const contentSearchMatches = useMemo(
-    () => noteSearchOpen
-      ? []
-      : markdownMode
-        ? getMarkdownSearchMatches(markdownSource, contentSearchQuery)
-        : getEditorSearchMatches(editor, contentSearchQuery),
-    [contentSearchQuery, dirtyVersion, editor, markdownMode, markdownSource, memoId, noteSearchOpen],
+    () => markdownMode ? getMarkdownSearchMatches(markdownSource, contentSearchQuery) : getEditorSearchMatches(editor, contentSearchQuery),
+    [contentSearchQuery, dirtyVersion, editor, markdownMode, markdownSource, memoId],
   );
 
   const selectMatch = useCallback(
@@ -166,29 +154,15 @@ export const useEditorNoteSearchController = ({
     [editor, editorScrollContainerRef, markdownMode, markdownSourceEditorRef],
   );
 
-  const highlightQuery = noteSearchOpen ? noteSearchQuery : contentSearchQuery;
-  const highlightIndex = noteSearchOpen ? noteSearchIndex : 0;
-  const highlightRegex = noteSearchOpen && noteSearchRegex;
-  const highlightOptionsRef = useRef({
-    query: highlightQuery,
-    activeIndex: highlightIndex,
-    regexEnabled: highlightRegex,
-  });
-  highlightOptionsRef.current = {
-    query: highlightQuery,
-    activeIndex: highlightIndex,
-    regexEnabled: highlightRegex,
-  };
-
   useEffect(() => {
     if (markdownMode || !isEditorReady(editor)) {
       return;
     }
 
     const searchHighlightPlugin = createNoteSearchHighlightPlugin({
-      getQuery: () => highlightOptionsRef.current.query,
-      getActiveIndex: () => highlightOptionsRef.current.activeIndex,
-      getRegexEnabled: () => highlightOptionsRef.current.regexEnabled,
+      getQuery: () => noteSearchOpen ? noteSearchQuery : contentSearchQuery,
+      getActiveIndex: () => noteSearchOpen ? noteSearchIndex : 0,
+      getRegexEnabled: () => noteSearchOpen && noteSearchRegex,
     });
 
     editor.registerPlugin(searchHighlightPlugin);
@@ -198,35 +172,7 @@ export const useEditorNoteSearchController = ({
         editor.unregisterPlugin(NOTE_SEARCH_HIGHLIGHT_PLUGIN_KEY);
       }
     };
-  }, [editor, markdownMode]);
-
-  useEffect(() => {
-    if (markdownMode || !isEditorReady(editor)) {
-      return;
-    }
-    const pluginState = NOTE_SEARCH_HIGHLIGHT_PLUGIN_KEY.getState(editor.state);
-    if (
-      pluginState
-      && pluginState.query === highlightQuery
-      && pluginState.activeIndex === highlightIndex
-      && pluginState.regexEnabled === highlightRegex
-    ) {
-      return;
-    }
-    const view = getEditorView(editor);
-    if (!view) {
-      return;
-    }
-    view.dispatch(
-      editor.state.tr
-        .setMeta(NOTE_SEARCH_HIGHLIGHT_PLUGIN_KEY, {
-          query: highlightQuery,
-          activeIndex: highlightIndex,
-          regexEnabled: highlightRegex,
-        })
-        .setMeta("addToHistory", false),
-    );
-  }, [editor, highlightIndex, highlightQuery, highlightRegex, markdownMode]);
+  }, [contentSearchQuery, editor, markdownMode, noteSearchIndex, noteSearchOpen, noteSearchQuery, noteSearchRegex]);
 
   const focusSearchInput = useCallback(() => {
     setFocusRequestToken((current) => current + 1);
@@ -408,9 +354,9 @@ export const useEditorNoteSearchController = ({
   }, []);
 
   return {
-    highlightQuery,
-    highlightIndex,
-    highlightRegex,
+    highlightQuery: noteSearchOpen ? noteSearchQuery : contentSearchQuery,
+    highlightIndex: noteSearchOpen ? noteSearchIndex : 0,
+    highlightRegex: noteSearchOpen && noteSearchRegex,
     regexEnabled: noteSearchRegex,
     regexInvalid: noteSearchRegexInvalid,
     toggleRegex,

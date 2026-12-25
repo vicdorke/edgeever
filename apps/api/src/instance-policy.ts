@@ -80,16 +80,7 @@ export const getInstanceUsedStorageBytes = async (db: DatabaseAdapter): Promise<
   const row = await db.prepare(
     `SELECT COALESCE(SUM(byte_size), 0) AS total_bytes FROM resources WHERE is_deleted = 0`,
   ).first<{ total_bytes: number }>();
-  let publishBytes = 0;
-  try {
-    const publishRow = await db.prepare(
-      `SELECT COALESCE(SUM(byte_size), 0) AS total_bytes FROM publish_images`,
-    ).first<{ total_bytes: number }>();
-    publishBytes = Number(publishRow?.total_bytes ?? 0);
-  } catch {
-    // Legacy schemas before migration 0094 have no publish_images table.
-  }
-  return Number(row?.total_bytes ?? 0) + publishBytes;
+  return Number(row?.total_bytes ?? 0);
 };
 
 export const assertInstanceUploadAllowed = async (

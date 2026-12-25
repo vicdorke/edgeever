@@ -52,23 +52,18 @@ describe("trayIconPath", () => {
   test.each([
     ["trayTemplate.png", 22, 72],
     ["trayTemplate@2x.png", 44, 144],
-  ])("%s is an anti-aliased black template glyph", async (name, size, density) => {
+  ])("%s is a crisp black template glyph", async (name, size, density) => {
     const path = fileURLToPath(new URL(`../../assets/${name}`, import.meta.url));
     const image = sharp(path);
     const metadata = await image.metadata();
     const { data } = await image.ensureAlpha().raw().toBuffer({ resolveWithObject: true });
     let opaque = 0;
     let soft = 0;
-    let alphaSum = 0;
-    let nonZeroRgb = 0;
-    for (let offset = 0; offset < data.length; offset += 4) {
-      if (data[offset] !== 0 || data[offset + 1] !== 0 || data[offset + 2] !== 0) nonZeroRgb += 1;
-      const alpha = data[offset + 3];
-      alphaSum += alpha;
-      if (alpha >= 250) opaque += 1;
-      else if (alpha > 0) soft += 1;
+    for (let offset = 3; offset < data.length; offset += 4) {
+      if (data[offset] >= 250) opaque += 1;
+      else if (data[offset] > 0) soft += 1;
     }
-    const alphaCoverage = alphaSum / (255 * size * size);
+    const coverage = opaque / (size * size);
 
     expect(metadata).toMatchObject({
       width: size,
@@ -77,11 +72,9 @@ describe("trayIconPath", () => {
       format: "png",
       hasAlpha: true,
     });
-    expect(nonZeroRgb).toBe(0);
-    expect(opaque).toBeGreaterThan(0);
-    expect(soft).toBeGreaterThan(0);
-    expect(alphaCoverage).toBeGreaterThan(0.22);
-    expect(alphaCoverage).toBeLessThan(0.4);
+    expect(soft).toBe(0);
+    expect(coverage).toBeGreaterThan(0.22);
+    expect(coverage).toBeLessThan(0.4);
   });
 
   test.each([

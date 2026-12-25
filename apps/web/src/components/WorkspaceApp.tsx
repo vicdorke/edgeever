@@ -93,7 +93,6 @@ const WeChatImportSetupNotice = lazyWithRetry(() =>
 export const WorkspaceApp = ({
   authRequired,
   demoMode,
-  allowExternalObjectStorage = true,
   cloud = null,
   user,
   isLoggingOut,
@@ -101,7 +100,6 @@ export const WorkspaceApp = ({
 }: {
   authRequired: boolean;
   demoMode: boolean;
-  allowExternalObjectStorage?: boolean;
   cloud?: CloudInstanceInfo | null;
   user: AuthUser | null;
   isLoggingOut: boolean;
@@ -138,7 +136,7 @@ export const WorkspaceApp = ({
     Boolean(window.edgeeverDesktop?.recoveredAfterAbnormalExit) || isRendererRecoveryRequired()
   );
   const [desktopWorkspaceRestore] = useState(() => (
-    !hasInitialUrlWorkspaceState && shouldRestoreDesktopWorkspace() && !rendererRecoveryMode
+    !hasInitialUrlWorkspaceState && shouldRestoreDesktopWorkspace() && !isRendererRecoveryRequired()
       ? readDesktopWorkspaceRestoreState(undefined, preferenceScope)
       : null
   ));
@@ -919,7 +917,6 @@ export const WorkspaceApp = ({
               localDataScope={localDataScope}
               authRequired={authRequired}
               demoMode={demoMode}
-              allowExternalObjectStorage={allowExternalObjectStorage}
               cloud={cloud}
               user={user}
               isLoggingOut={isLoggingOut}

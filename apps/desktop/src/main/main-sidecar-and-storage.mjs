@@ -295,14 +295,7 @@ export const createSidecarAndStorageController = ({
       sidecar = null;
       if (spawnedSuccessfully) scheduleSidecarRestart();
     });
-    try {
-      await waitForChildProcessSpawn(spawnedProcess);
-    } catch (error) {
-      if (error && typeof error === "object" && !("sidecarPath" in error)) {
-        error.sidecarPath = sidecarPath;
-      }
-      throw error;
-    }
+    await waitForChildProcessSpawn(spawnedProcess);
     spawnedSuccessfully = true;
     if (spawnedProcess.exitCode !== null || sidecarProcess !== spawnedProcess) {
       throw new Error(`EdgeEver sidecar exited during startup (${spawnedProcess.exitCode ?? "unknown"})`);

@@ -208,10 +208,10 @@ export function useWorkspaceRouteSync({
       tracker.applyingRouteUrl = null;
       return;
     }
-    if (route.mobileEditorReturnMemoId) return;
+    if (route.mobileEditorReturnMemoId || rendererRecoveryMode) return;
     if (rightView !== "editor") return;
 
-    if (rendererRecoveryMode || startupNotebookTarget) {
+    if (startupNotebookTarget) {
       if (route.isToolRoute) {
         const mode = urlNavigationModeRef.current;
         urlNavigationModeRef.current = "replace";

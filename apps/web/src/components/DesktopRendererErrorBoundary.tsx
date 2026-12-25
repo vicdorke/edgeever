@@ -1,12 +1,7 @@
 import React, { type ErrorInfo, type ReactNode } from "react";
-import {
-  clearRendererRecoveryRequired,
-  markRendererRecoveryRequired,
-  shouldMarkRendererRecoveryForError,
-} from "@/lib/renderer-recovery";
+import { markRendererRecoveryRequired } from "@/lib/renderer-recovery";
 import { reportDesktopRendererReadyAfterPaint } from "@/lib/desktop-renderer-ready";
 import { errorScreenText as t } from "@/lib/error-screen-copy";
-import { isChunkLoadError } from "@/lib/lazy-with-retry";
 
 type RendererErrorDetails = {
   kind: "react-error";
@@ -17,14 +12,13 @@ type RendererErrorDetails = {
 
 type State = {
   error: RendererErrorDetails | null;
-  resourceLoadError: boolean;
   reporting: boolean;
 };
 
 export class DesktopRendererErrorBoundary extends React.Component<{ children: ReactNode }, State> {
-  override state: State = { error: null, resourceLoadError: false, reporting: false };
+  override state: State = { error: null, reporting: false };
 
-  static getDerivedStateFromError(error: unknown): Pick<State, "error" | "resourceLoadError"> {
+  static getDerivedStateFromError(error: unknown): Pick<State, "error"> {
     const normalized = error instanceof Error ? error : new Error(String(error));
     return {
       error: {
@@ -33,14 +27,11 @@ export class DesktopRendererErrorBoundary extends React.Component<{ children: Re
         stack: normalized.stack ?? "",
         componentStack: "",
       },
-      resourceLoadError: isChunkLoadError(error),
     };
   }
 
   override componentDidCatch(error: Error, info: ErrorInfo) {
-    if (shouldMarkRendererRecoveryForError(error)) {
-      markRendererRecoveryRequired();
-    }
+    markRendererRecoveryRequired();
     const details: RendererErrorDetails = {
       kind: "react-error",
       message: error.message,
@@ -80,14 +71,9 @@ export class DesktopRendererErrorBoundary extends React.Component<{ children: Re
             <button
               className="rounded-lg bg-emerald-500 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900/20"
               type="button"
-              onClick={() => {
-                if (this.state.resourceLoadError) {
-                  clearRendererRecoveryRequired();
-                }
-                window.location.reload();
-              }}
+              onClick={() => window.location.reload()}
             >
-              {this.state.resourceLoadError ? t("reloadPage") : t("reloadSafely")}
+              {t("reloadSafely")}
             </button>
             {desktop ? (
               <button

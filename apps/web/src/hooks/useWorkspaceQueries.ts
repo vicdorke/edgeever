@@ -386,9 +386,8 @@ export function useWorkspaceQueries({
   }, [showDescendantNotes, clearMemoSelection, clearPendingMemoSelection]);
 
   useEffect(() => {
-    if (!rendererRecoveryMode) return;
+    if (!rendererRecoveryMode || !selectedMemoId) return;
     clearRendererRecoveryRequired();
-    if (!selectedMemoId) return;
     setRendererRecoveryMode(false);
   }, [rendererRecoveryMode, selectedMemoId, setRendererRecoveryMode]);
 
